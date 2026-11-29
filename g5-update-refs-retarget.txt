@@ -1,0 +1,1 @@
+Disposable G5 same-SHA retarget qualification.
