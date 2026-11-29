@@ -1,0 +1,17 @@
+name: Git verification
+on:
+  pull_request:
+    branches:
+      - g5-auto-nawh71eu-target
+permissions:
+  contents: read
+jobs:
+  verify:
+    name: exact-git-check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - run: git diff --check HEAD^ HEAD
