@@ -1,0 +1,41 @@
+name: AW167 exact merge
+run-name: AW167 exact merge for PR ${{ github.event.pull_request.number }}
+
+on:
+  pull_request:
+    branches:
+      - feature/aw167-20261129-ssh-1815-target-a
+      - feature/aw167-20261129-ssh-1815-target-b
+      - feature/aw167-20261129-ssh-1815-alternate
+
+permissions:
+  contents: read
+
+jobs:
+  exact-merge:
+    name: aw167-exact-merge
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Verify and test the checked-out merge
+        env:
+          EXPECTED_BASE: ${{ github.event.pull_request.base.sha }}
+          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          actual_sha=$(git rev-parse HEAD)
+          parents=$(git show -s --format=%P HEAD)
+          tree=$(git rev-parse 'HEAD^{tree}')
+          printf 'event=%s ref=%s event_sha=%s checkout_sha=%s parents=%s tree=%s\n' \
+            "$GITHUB_EVENT_NAME" "$GITHUB_REF" "$GITHUB_SHA" "$actual_sha" "$parents" "$tree"
+          test "$GITHUB_EVENT_NAME" = pull_request
+          test "$GITHUB_SHA" = "$actual_sha"
+          test "$parents" = "$EXPECTED_BASE $EXPECTED_HEAD"
+          git diff --check "$EXPECTED_BASE" HEAD
+          case "$(cat aw167-provider-sample.txt)" in
+            original|replacement) ;;
+            *) exit 1 ;;
+          esac
